@@ -1,0 +1,17 @@
+[package]
+name = "dsp2803xx-sim"
+version = "0.3.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Rust SDK bindings for the PilotSim DSP2803x chip simulator"
+license = "MIT"
+repository = "https://github.com/Tachyon-sim/DSP2803xx_Sim"
+keywords = ["simulator", "dsp", "embedded", "tms320", "c2000"]
+categories = ["simulation", "embedded", "hardware-support"]
+
+[dependencies]
+
+[build-dependencies]
+
+[features]
+default = []
