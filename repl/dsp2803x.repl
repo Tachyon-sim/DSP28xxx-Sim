@@ -1,0 +1,239 @@
+// =============================================================================
+// DSP2803x Platform Description (.repl)
+//
+// Defines the full memory map and peripheral layout for a TI TMS320F2803x chip.
+//
+// Usage:
+//   let sim = PilotSim::from_repl("repl/dsp2803x.repl")?;
+//
+// Address convention:
+//   TI C28x memory is word-addressed (16-bit words).
+//   All addresses in this file are WORD addresses.
+//   Engine internally converts: byte_addr = word_addr * 2
+// =============================================================================
+
+// ========================== On-Chip SARAM ==========================
+
+// M0 SARAM: word 0x000-0x1FF (512 words = 1KB)
+m0_saram: Memory.MappedMemory @ sysbus 0x00000000
+    size: 0x00000400
+
+// M1 SARAM: word 0x200-0x3FF (512 words = 1KB)
+m1_saram: Memory.MappedMemory @ sysbus 0x00000400
+    size: 0x00000400
+
+// ========================== Peripheral Frame 0 ==========================
+
+// Reserved area: word 0x400-0xAFF
+pf0_ram_reserved_1: Memory.MappedMemory @ sysbus 0x00000800
+    size: 0x00000E00
+
+// ADC Result registers: word 0xB00-0xB1F (32 words)
+adc_result: Analog.DSP32_ADC_RESULT @ sysbus <0x00000B00, +0x20>
+
+// Reserved: word 0xB20-0xCDF
+pf0_ram_reserved_2: Memory.MappedMemory @ sysbus 0x00001640
+    size: 0x00000380
+
+// PIE interrupt controller: word 0xCE0
+pie: IRQControllers.DSP32_PIE @ sysbus <0x00000CE0, +0x20>
+    numberOfGroups: 12
+    interruptsPerGroup: 8
+
+// PIE vector table: word 0xD00-0xDFF (256 words)
+pie_vect: Memory.MappedMemory @ sysbus 0x00001A00
+    size: 0x00000200
+
+// PIE extended area: word 0xE00-0xFFF
+pie_cfg_reserved: Memory.MappedMemory @ sysbus 0x00001C00
+    size: 0x00000400
+
+// ========================== CLA ==========================
+
+// CLA registers: word 0x1400-0x1427
+cla: CLA.DSP32_CLA @ sysbus <0x00001400, +0x50>
+
+// CLA Message RAM: word 0x1480-0x17FF
+cla_data_ram: Memory.MappedMemory @ sysbus 0x00001480
+    size: 0x00000380
+
+// Reserved: word 0x1800-0x19FF
+cla_pie_reserved: Memory.MappedMemory @ sysbus 0x00001800
+    size: 0x00000200
+
+// ========================== User RAM ==========================
+
+// Data RAM: word 0x2000-0x5FFF (stack + data sections)
+user_reserved_ram: Memory.MappedMemory @ sysbus 0x00002000
+    size: 0x00004000
+
+// ========================== Peripheral Frame 1 ==========================
+
+// eCAN-A module
+ecan_a: Memory.MappedMemory @ sysbus 0x00006000
+    size: 0x00000200
+
+pf1_ecan_comp_reserved: Memory.MappedMemory @ sysbus 0x00006200
+    size: 0x00000200
+
+// Comparators
+comp1: Comparator.DSP32_COMP @ sysbus <0x00006400, +0x20>
+comp2: Comparator.DSP32_COMP @ sysbus <0x00006420, +0x20>
+comp3: Comparator.DSP32_COMP @ sysbus <0x00006440, +0x20>
+
+pf1_comp_pwm_reserved: Memory.MappedMemory @ sysbus 0x00006460
+    size: 0x000003A0
+
+// ePWM 1-7 (stride: 0x40 words each)
+epwm1: PWM.DSP32_PWM @ sysbus <0x00006800, +0x40>
+epwm2: PWM.DSP32_PWM @ sysbus <0x00006840, +0x40>
+epwm3: PWM.DSP32_PWM @ sysbus <0x00006880, +0x40>
+epwm4: PWM.DSP32_PWM @ sysbus <0x000068C0, +0x40>
+epwm5: PWM.DSP32_PWM @ sysbus <0x00006900, +0x40>
+epwm6: PWM.DSP32_PWM @ sysbus <0x00006940, +0x40>
+epwm7: PWM.DSP32_PWM @ sysbus <0x00006980, +0x40>
+
+pf1_pwm_ecap_reserved: Memory.MappedMemory @ sysbus 0x000069C0
+    size: 0x00000040
+
+// eCAP1
+ecap1: Capture.DSP32_ECAP @ sysbus <0x00006A00, +0x20>
+
+ecap_reserved: Memory.MappedMemory @ sysbus 0x00006A20
+    size: 0x000000A0
+
+// HRCap (High Resolution Capture)
+hrcap_reserved: Memory.MappedMemory @ sysbus 0x00006AC0
+    size: 0x00000040
+
+// eQEP1
+eqep1: Encoder.DSP32_EQEP @ sysbus <0x00006B00, +0x40>
+
+eqep_lin_reserved: Memory.MappedMemory @ sysbus 0x00006B40
+    size: 0x000000C0
+
+// LIN-A
+lin_a: Memory.MappedMemory @ sysbus 0x00006C00
+    size: 0x00000050
+
+pf1_lin_gpio_reserved: Memory.MappedMemory @ sysbus 0x00006C50
+    size: 0x00000330
+
+// GPIO: GpioCtrlRegs + GpioDataRegs + GpioIntRegs
+gpio: GPIOPort.DSP32_GPIO @ sysbus <0x00006F80, +0x80>
+    numberOfPinsA: 32
+    numberOfPinsB: 32
+    numberOfAIO: 16
+
+// ========================== Peripheral Frame 2 ==========================
+
+pf1_gpio_sysctrl_reserved: Memory.MappedMemory @ sysbus 0x00007000
+    size: 0x00000010
+
+// System Control (clock, PLL, low-power mode)
+sysctrl: Miscellaneous.DSP32_SYSCTRL @ sysbus <0x00007010, +0x20>
+
+// CPU Timer 0 (-> PIE group 3)
+timer0: Timers.DSP32_Timer @ sysbus <0x00007020, +0x10>
+    -> pie@3
+
+// Flash / BORCFG
+other: Miscellaneous.DSP32_OTHER @ sysbus <0x00000985, +0x100>
+
+pf2_sysctrl_spi_reserved: Memory.MappedMemory @ sysbus 0x00007030
+    size: 0x00000010
+
+// SPI-A (-> PIE group 12)
+spi_a: SPI.DSP32_SPI @ sysbus <0x00007040, +0x10>
+    -> pie@12
+
+// SCI-A (-> PIE group 10)
+sci_a: UART.DSP32_UART @ sysbus <0x00007050, +0x10>
+    -> pie@10
+
+// NMI / External Interrupt registers
+nmi_xint_regs: Memory.MappedMemory @ sysbus 0x00007060
+    size: 0x00000020
+
+pf2_xint_adc_reserved: Memory.MappedMemory @ sysbus 0x00007080
+    size: 0x00000080
+
+// ADC (-> PIE group 1)
+adc: Analog.DSP32_ADC @ sysbus <0x00007100, +0x80>
+    numberOfChannels: 16
+    -> pie@1
+
+pf2_adc_spib_reserved: Memory.MappedMemory @ sysbus 0x00007180
+    size: 0x000005C0
+
+// SPI-B (-> PIE group 13)
+spi_b: SPI.DSP32_SPI @ sysbus <0x00007740, +0x10>
+    -> pie@13
+
+pf2_spib_i2c_reserved: Memory.MappedMemory @ sysbus 0x00007750
+    size: 0x000001B0
+
+// I2C-A (-> PIE group 11)
+i2c_a: I2C.DSP32_I2C @ sysbus <0x00007900, +0x40>
+    -> pie@11
+
+pf2_i2c_saram_reserved: Memory.MappedMemory @ sysbus 0x00007940
+    size: 0x000006C0
+
+// ========================== L-SARAM ==========================
+
+l0_saram: Memory.MappedMemory @ sysbus 0x00008000
+    size: 0x00000800
+
+l1_saram: Memory.MappedMemory @ sysbus 0x00008800
+    size: 0x00000800
+
+l2_saram: Memory.MappedMemory @ sysbus 0x00009000
+    size: 0x00000800
+
+l3_saram: Memory.MappedMemory @ sysbus 0x00009800
+    size: 0x00000800
+
+// ========================== Extended RAM ==========================
+
+extended_ram: Memory.MappedMemory @ sysbus 0x0000A000
+    size: 0x00016000
+
+heap_ram: Memory.MappedMemory @ sysbus 0x00020000
+    size: 0x00380000
+
+l_saram_extended: Memory.MappedMemory @ sysbus 0x00080000
+    size: 0x00200000
+
+// ========================== Flash / OTP / Boot ROM ==========================
+
+// OTP: word 0x3D7800-0x3D7FFF (Device_cal, usDelay, etc.)
+otp: Memory.MappedMemory @ sysbus 0x003D7800
+    size: 0x00001000
+
+otp_flash_gap: Memory.MappedMemory @ sysbus 0x003D8000
+    size: 0x00020000
+
+flash_ext: Memory.MappedMemory @ sysbus 0x003EE000
+    size: 0x00002000
+
+// Flash: word 0x3F0000-0x3FFFFF (512KB)
+flash: Memory.MappedMemory @ sysbus 0x003F0000
+    size: 0x00080000
+
+boot_rom: Memory.MappedMemory @ sysbus 0x003FE000
+    size: 0x00002000
+
+// ========================== CPU ==========================
+
+cpu: CPU.DSP32 @ sysbus
+    cpuType: "ti-c2000"
+
+// ========================== System Bus Init ==========================
+
+sysbus:
+    init:
+        Tag <0x00000000, 0x00000003> "M0_SARAM" 0x00000000
+        Tag <0x00000400, 0x00000403> "M1_SARAM" 0x00000000
+        // Device_cal stub: LRETR at word addr 0x3D7C80
+        WriteWord 0x7AF900 0x0006
